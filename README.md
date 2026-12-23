@@ -18,7 +18,7 @@ BASE_URL=https://peoplesearch.im/api
 PROXYCURL_API_KEY=sk_sift_your_key
 ```
 
-See [proxycurl_py_example.py](proxycurl_py_example.py). Create the key at [peoplesearch.im/developers](https://peoplesearch.im/developers). An old Proxycurl key does not work.
+See [proxycurl_py_example.py](proxycurl_py_example.py). Create the key at [peoplesearch.im/developers](https://peoplesearch.im/developers). An old Proxycurl key does not work here, and it still opens an account at NinjaPear, its maker's newer product, so don't send it to us.
 
 ## In Node, with a client
 

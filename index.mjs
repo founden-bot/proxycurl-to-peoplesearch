@@ -27,7 +27,7 @@ export class ProxycurlError extends Error {
 /** Every Proxycurl endpoint PeopleSearch.im serves. Parameters and answers have Proxycurl's own names. */
 export class Proxycurl {
   constructor({ apiKey, url = PROXYCURL_URL, fetchImpl = globalThis.fetch } = {}) {
-    this.apiKey = apiKey || process.env.PROXYCURL_API_KEY || process.env.PEOPLESEARCH_API_KEY || "";
+    this.apiKey = String(apiKey || process.env.PROXYCURL_API_KEY || process.env.PEOPLESEARCH_API_KEY || "").trim();
     this.url = String(url).replace(/\/+$/, "");
     this.fetchImpl = fetchImpl;
   }
@@ -49,7 +49,9 @@ export class Proxycurl {
   }
 
   async _read(url) {
-    const res = await this.fetchImpl(url, { headers: { Accept: "application/json", "User-Agent": "peoplesearch-proxycurl-shim/1.1.0", Authorization: `Bearer ${this.apiKey}` } });
+    // An old Proxycurl key opens an account at its maker's newer product, so it is never sent here by mistake.
+    if (!this.apiKey.startsWith("sk_sift_")) throw new ProxycurlError(401, { error: "not_our_key", description: `${this.apiKey ? "This key is not a PeopleSearch.im key, so it was not sent." : "No key was given."} Create one at ${BASE_URL}/developers and set PROXYCURL_API_KEY.` });
+    const res = await this.fetchImpl(url, { headers: { Accept: "application/json", "User-Agent": "peoplesearch-proxycurl-shim/1.1.1", Authorization: `Bearer ${this.apiKey}` } });
     const body = await res.json().catch(() => null);
     if (!res.ok) throw new ProxycurlError(res.status, body);
     return body;
@@ -92,7 +94,7 @@ export class ProxycurlMigrationClient {
   }
 
   async _tool(toolId, domain) {
-    const headers = { Accept: "application/json", "User-Agent": "peoplesearch-proxycurl-shim/1.1.0" };
+    const headers = { Accept: "application/json", "User-Agent": "peoplesearch-proxycurl-shim/1.1.1" };
     if (this.apiKey) headers.Authorization = `Bearer ${this.apiKey}`;
     const url = `${this.baseUrl}/api/v1/tools/${encodeURIComponent(toolId)}?domain=${encodeURIComponent(String(domain || "").trim())}`;
     const res = await this.fetchImpl(url, { method: "GET", headers });

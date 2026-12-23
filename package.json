@@ -1,6 +1,6 @@
 {
   "name": "peoplesearch-proxycurl-shim",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Proxycurl API client that works again: 13 Proxycurl endpoints answered by PeopleSearch.im with the same parameters and field names.",
   "type": "module",
   "main": "./index.mjs",
