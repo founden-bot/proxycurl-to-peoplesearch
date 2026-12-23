@@ -20,6 +20,13 @@ PROXYCURL_API_KEY=sk_sift_your_key
 
 See [proxycurl_py_example.py](proxycurl_py_example.py). Create the key at [peoplesearch.im/developers](https://peoplesearch.im/developers). An old Proxycurl key does not work here, and it still opens an account at NinjaPear, its maker's newer product, so don't send it to us.
 
+## If your code returns `None` or 410
+
+- `410 Gone` with the code `API_SUNSET` is what the old address answers to every request, whatever the key.
+- `proxycurl-py` hides it. It returns `None` and raises no error, so a job keeps running and finds nobody.
+
+Both go away with the new address and key.
+
 ## In Node, with a client
 
 ```bash
