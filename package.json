@@ -1,0 +1,44 @@
+{
+  "name": "peoplesearch-proxycurl-shim",
+  "version": "1.1.0",
+  "description": "Proxycurl API client that works again: 13 Proxycurl endpoints answered by PeopleSearch.im with the same parameters and field names.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "types": "./index.d.ts"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "proxycurl",
+    "proxycurl-api",
+    "proxycurl-alternative",
+    "proxycurl-js",
+    "linkedin-api",
+    "linkedin-profile",
+    "people-data",
+    "work-email",
+    "company-data",
+    "peoplesearch"
+  ],
+  "homepage": "https://peoplesearch.im/developers/migrate/proxycurl-alternative",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/founden-bot/proxycurl-to-peoplesearch.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

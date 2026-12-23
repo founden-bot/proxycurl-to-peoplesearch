@@ -1,17 +1,71 @@
-# Proxycurl & Clearbit API Migration Starter (PeopleSearch.im)
+# Proxycurl code that works again
 
-Drop-in pay-per-use replacement for shut-down Proxycurl and retired standalone Clearbit Company Enrichment APIs.
+Proxycurl closed in July 2025. [PeopleSearch.im](https://peoplesearch.im) answers its requests in the same format, so code built on Proxycurl works again.
 
-- **10 live 24/7 live public-web endpoints**: Company Intel, RDAP/WHOIS age, Website Contacts (incl. Cloudflare decode & E.164 phones), Tech Stack (100+ signatures), MX/SPF/DMARC Email Security, Open ATS Jobs (Greenhouse/Lever/Ashby/Workable), EU/DACH Impressum, SSL/CT Subdomains, GitHub Org Signals, and SEC EDGAR Form D Filings.
-- **No subscription, no expiring credits**: Prepaid Stripe packs from **$5** (150 credits with +50% Welcome bonus) at https://peoplesearch.im/pricing.
-- **Full migration guides**: https://peoplesearch.im/developers/migrate/proxycurl-alternative and https://peoplesearch.im/developers/migrate/clearbit-alternative.
+## Change the address
 
-## Install (TypeScript / Node.js)
+If your code calls the API itself, two things change, the address and the key:
+
+```diff
+- https://nubela.co/proxycurl/api/v2/linkedin
++ https://peoplesearch.im/api/proxycurl/api/v2/linkedin
+```
+
+With the Python package `proxycurl-py`, set two variables and leave the code as it is:
+
+```bash
+BASE_URL=https://peoplesearch.im/api
+PROXYCURL_API_KEY=sk_sift_your_key
+```
+
+See [proxycurl_py_example.py](proxycurl_py_example.py). Create the key at [peoplesearch.im/developers](https://peoplesearch.im/developers). An old Proxycurl key does not work.
+
+## In Node, with a client
+
 ```bash
 npm install peoplesearch-proxycurl-shim
 ```
 
-## Python Quickstart
-```bash
-PEOPLESEARCH_API_KEY=sk_sift_... python3 migrate_company.py stripe.com
+```js
+import { Proxycurl } from "peoplesearch-proxycurl-shim";
+
+const proxycurl = new Proxycurl(); // reads PROXYCURL_API_KEY
+
+const person = await proxycurl.person({ linkedin_profile_url: "https://www.linkedin.com/in/williamhgates/" });
+console.log(person.full_name, person.occupation);
+
+const { email } = await proxycurl.workEmail({ linkedin_profile_url: "https://www.linkedin.com/in/williamhgates/" });
 ```
+
+## What is served
+
+| Method | Old path | Cost in credits |
+| --- | --- | --- |
+| `person` | `v2/linkedin` | 2, free when not found |
+| `resolvePerson` | `linkedin/profile/resolve` | 2, free when not found |
+| `workEmail` | `linkedin/profile/email` | 3, free when not found |
+| `reverseEmail` | `linkedin/profile/resolve/email` | 13, free when not found |
+| `searchPeople` | `v2/search/person` | 1 a person |
+| `company` | `linkedin/company` | 1, free when not found |
+| `resolveCompany` | `linkedin/company/resolve` | free |
+| `searchCompanies` | `v2/search/company` | free |
+| `employees` | `linkedin/company/employees` | 1 a person |
+| `searchEmployees` | `linkedin/company/employee/search` | 1 a person |
+| `employeeCount` | `linkedin/company/employees/count` | free |
+| `role` | `find/company/role` | 1, free when not found |
+| `balance` | `credit-balance` | free |
+
+100 credits cost $5, once, and never expire. [All packs](https://peoplesearch.im/pricing)
+
+## What is different
+
+- Profile pictures, follower counts, funding, salary estimates and personal contact details come back empty.
+- School, job, phone and profile picture endpoints answer 404.
+- A filter that is not supported is refused with a 400 that names it, and nothing is charged.
+- Work emails come back in the answer. A `callback_url` is not called.
+
+The full list is in the [switching guide](https://peoplesearch.im/developers/migrate/proxycurl-alternative).
+
+## Also here
+
+[Ten lookups by website](ZERO_PROVIDER_ENDPOINTS.md) from public sources, such as WHOIS, tech stack and website contacts. `createProxycurlShim()` in the npm package calls them.
